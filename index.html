@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Ділянка у Солонках — проєкт родинного будинку</title>
+<title>Ділянка у Солонці — проєкт родинного будинку</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏡</text></svg>">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 <style>
@@ -17,6 +18,7 @@
     --border: #2a3553;
     --hover: #223458;
     --warn: #f1c40f;
+    --danger: #e74c3c;
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body { height: 100%; }
@@ -49,10 +51,7 @@
     font-size: 1.4em;
     font-weight: 600;
   }
-  .meta {
-    color: var(--muted);
-    font-size: 0.85em;
-  }
+  .meta { color: var(--muted); font-size: 0.85em; }
   nav {
     max-width: 1200px;
     margin: 0 auto;
@@ -75,27 +74,20 @@
     border-bottom: 2px solid transparent;
     font-family: inherit;
   }
-  nav button:hover {
-    color: var(--text);
-    background: var(--hover);
-  }
+  nav button:hover { color: var(--text); background: var(--hover); }
   nav button.active {
     color: var(--accent);
     border-bottom-color: var(--accent);
     background: var(--panel);
   }
-  main {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 24px;
-  }
+  nav button .lock { opacity: 0.6; font-size: 0.8em; margin-left: 4px; }
+  main { max-width: 1200px; margin: 0 auto; padding: 24px; }
   .tab { display: none; }
   .tab.active { display: block; animation: fadeIn 0.2s ease; }
   @keyframes fadeIn {
     from { opacity: 0; transform: translateY(4px); }
     to { opacity: 1; transform: translateY(0); }
   }
-  /* Markdown rendered content */
   .md-content h1 {
     color: var(--accent);
     font-size: 1.8em;
@@ -108,11 +100,7 @@
     font-size: 1.3em;
     margin: 28px 0 12px;
   }
-  .md-content h3 {
-    color: var(--text);
-    font-size: 1.1em;
-    margin: 20px 0 8px;
-  }
+  .md-content h3 { color: var(--text); font-size: 1.1em; margin: 20px 0 8px; }
   .md-content p { margin-bottom: 12px; color: #c8c8d4; }
   .md-content strong { color: var(--text); }
   .md-content ul, .md-content ol { margin: 8px 0 16px 24px; color: #c8c8d4; }
@@ -140,10 +128,7 @@
     overflow-x: auto;
     margin: 12px 0;
   }
-  .md-content pre code {
-    background: transparent;
-    padding: 0;
-  }
+  .md-content pre code { background: transparent; padding: 0; }
   .md-content table {
     width: 100%;
     border-collapse: collapse;
@@ -171,7 +156,6 @@
   .md-content a { color: var(--accent); text-decoration: none; }
   .md-content a:hover { text-decoration: underline; }
   .md-content hr { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
-  /* Schema iframe */
   .iframe-wrap {
     width: 100%;
     height: calc(100vh - 160px);
@@ -181,13 +165,7 @@
     overflow: hidden;
     background: var(--bg);
   }
-  .iframe-wrap iframe {
-    width: 100%;
-    height: 100%;
-    border: none;
-    display: block;
-  }
-  /* Overview cards */
+  .iframe-wrap iframe { width: 100%; height: 100%; border: none; display: block; }
   .overview-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -202,20 +180,9 @@
     transition: border-color 0.15s, transform 0.15s;
     cursor: pointer;
   }
-  .card:hover {
-    border-color: var(--accent);
-    transform: translateY(-2px);
-  }
-  .card h3 {
-    color: var(--accent);
-    font-size: 1.05em;
-    margin-bottom: 6px;
-  }
-  .card p {
-    color: var(--muted);
-    font-size: 0.9em;
-    line-height: 1.5;
-  }
+  .card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .card h3 { color: var(--accent); font-size: 1.05em; margin-bottom: 6px; }
+  .card p { color: var(--muted); font-size: 0.9em; line-height: 1.5; }
   .stat-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
@@ -230,25 +197,283 @@
   }
   .stat-label { color: var(--muted); font-size: 0.8em; text-transform: uppercase; letter-spacing: 0.5px; }
   .stat-value { color: var(--text); font-size: 1.1em; font-weight: 600; margin-top: 4px; }
-  .loading {
-    color: var(--muted);
-    text-align: center;
-    padding: 40px;
-    font-style: italic;
+
+  /* Location card */
+  .location-card {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 16px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    margin: 20px 0;
   }
+  .location-info { display: flex; flex-direction: column; gap: 10px; }
+  .location-row { display: flex; gap: 10px; align-items: baseline; font-size: 0.92em; }
+  .location-label {
+    color: var(--muted);
+    font-size: 0.78em;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    min-width: 90px;
+    flex-shrink: 0;
+  }
+  .location-coords {
+    background: #0f1729;
+    padding: 3px 8px;
+    border-radius: 3px;
+    color: var(--accent);
+    font-family: 'Consolas', monospace;
+    font-size: 0.9em;
+  }
+  .location-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .location-links a {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--accent);
+    padding: 6px 12px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 0.85em;
+    transition: all 0.15s;
+  }
+  .location-links a:hover { border-color: var(--accent); background: var(--hover); }
+  .location-map {
+    width: 100%;
+    min-height: 280px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg);
+  }
+  @media (max-width: 720px) {
+    .location-card { grid-template-columns: 1fr; }
+    .location-map { min-height: 220px; }
+  }
+  .loading { color: var(--muted); text-align: center; padding: 40px; font-style: italic; }
   .error {
-    color: #e74c3c;
+    color: var(--danger);
     background: rgba(231, 76, 60, 0.1);
     padding: 16px;
     border-radius: 6px;
-    border-left: 3px solid #e74c3c;
+    border-left: 3px solid var(--danger);
   }
+
+  /* Gallery filter pills */
+  .gallery-filter {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 20px;
+    padding: 4px;
+    background: var(--panel);
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    width: fit-content;
+  }
+  .gallery-filter button {
+    background: transparent;
+    color: var(--muted);
+    border: none;
+    padding: 8px 16px;
+    cursor: pointer;
+    border-radius: 6px;
+    font-size: 0.9em;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .gallery-filter button:hover { color: var(--text); background: var(--hover); }
+  .gallery-filter button.active {
+    background: var(--accent);
+    color: #0f1729;
+    font-weight: 600;
+  }
+  .gallery-filter .count {
+    opacity: 0.7;
+    font-size: 0.85em;
+    margin-left: 4px;
+  }
+  /* Gallery */
+  .gallery-category { margin-bottom: 32px; }
+  .gallery-category-header {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 12px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+  .gallery-category-name { color: var(--accent-dim); font-size: 1.2em; font-weight: 600; }
+  .gallery-category-count { color: var(--muted); font-size: 0.85em; }
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 10px;
+  }
+  .gallery-item {
+    position: relative;
+    aspect-ratio: 4/3;
+    border-radius: 6px;
+    overflow: hidden;
+    cursor: pointer;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    transition: transform 0.15s, border-color 0.15s;
+  }
+  .gallery-item:hover { transform: scale(1.03); border-color: var(--accent); }
+  .gallery-item img, .gallery-item video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .gallery-item-badge {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    background: rgba(0,0,0,0.7);
+    color: var(--accent);
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-size: 0.7em;
+    font-weight: 600;
+  }
+  .gallery-empty {
+    color: var(--muted);
+    font-style: italic;
+    padding: 20px;
+    text-align: center;
+    background: var(--panel);
+    border: 1px dashed var(--border);
+    border-radius: 6px;
+  }
+  .gallery-empty code { background: #0f1729; padding: 2px 6px; border-radius: 3px; color: var(--accent); }
+
+  /* Lightbox */
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.92);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 40px;
+  }
+  .lightbox.active { display: flex; }
+  .lightbox-content {
+    max-width: 100%;
+    max-height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .lightbox-content img, .lightbox-content video {
+    max-width: 100%;
+    max-height: 90vh;
+    border-radius: 6px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+  }
+  .lightbox-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background: rgba(255,255,255,0.1);
+    color: white;
+    border: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    font-size: 1.5em;
+    cursor: pointer;
+    line-height: 1;
+  }
+  .lightbox-close:hover { background: rgba(255,255,255,0.2); }
+  .lightbox-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(255,255,255,0.1);
+    color: white;
+    border: none;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    font-size: 1.5em;
+    cursor: pointer;
+  }
+  .lightbox-nav:hover { background: rgba(255,255,255,0.2); }
+  .lightbox-prev { left: 16px; }
+  .lightbox-next { right: 16px; }
+  .lightbox-caption {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: white;
+    background: rgba(0,0,0,0.6);
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 0.9em;
+  }
+
+  /* Password gate */
+  .password-gate {
+    max-width: 400px;
+    margin: 60px auto;
+    text-align: center;
+    background: var(--panel);
+    padding: 40px 30px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  .password-gate-icon { font-size: 3em; margin-bottom: 12px; }
+  .password-gate h2 { color: var(--accent); margin-bottom: 8px; font-size: 1.3em; }
+  .password-gate p { color: var(--muted); margin-bottom: 20px; font-size: 0.9em; }
+  .password-gate input {
+    width: 100%;
+    padding: 10px 14px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-size: 1em;
+    font-family: inherit;
+    margin-bottom: 10px;
+  }
+  .password-gate input:focus { outline: none; border-color: var(--accent); }
+  .password-gate button {
+    width: 100%;
+    padding: 10px;
+    background: var(--accent);
+    color: #0f1729;
+    border: none;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 1em;
+    font-family: inherit;
+  }
+  .password-gate button:hover { background: var(--accent-dim); }
+  .password-error {
+    color: var(--danger);
+    font-size: 0.85em;
+    margin-top: 8px;
+    min-height: 20px;
+  }
+
   @media (max-width: 640px) {
     header { padding: 14px 16px 8px; }
     main { padding: 16px; }
     h1 { font-size: 1.15em; }
     nav button { padding: 8px 12px; font-size: 0.85em; }
     .iframe-wrap { height: calc(100vh - 200px); }
+    .gallery-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 6px; }
+    .lightbox { padding: 10px; }
   }
 </style>
 </head>
@@ -256,18 +481,19 @@
 
 <header>
   <div class="title-row">
-    <h1>🏡 Ділянка у Солонках</h1>
+    <h1>🏡 Ділянка у Солонці</h1>
     <div class="meta">Кадастр: 4623686600:04:000:2369 · 10 соток · ~33×30 м</div>
   </div>
   <nav id="nav">
     <button data-tab="overview" class="active">Огляд</button>
     <button data-tab="schema">Схема ділянки</button>
+    <button data-tab="gallery">Галерея</button>
     <button data-tab="years">План по рокам</button>
     <button data-tab="works">План робіт</button>
     <button data-tab="start">Дії на старт</button>
     <button data-tab="todo">Що дізнатись</button>
     <button data-tab="data">Вихідні дані</button>
-    <button data-tab="budget">Витрати</button>
+    <button data-tab="budget">Витрати <span class="lock">🔒</span></button>
   </nav>
 </header>
 
@@ -282,19 +508,39 @@
     <div class="stat-grid">
       <div class="stat"><div class="stat-label">Площа</div><div class="stat-value">10 соток (0.1002 га)</div></div>
       <div class="stat"><div class="stat-label">Розмір</div><div class="stat-value">~33 × 30 м</div></div>
-      <div class="stat"><div class="stat-label">Бюджет/рік</div><div class="stat-value">$2-4k</div></div>
-      <div class="stat"><div class="stat-label">Горизонт</div><div class="stat-value">~10-12 років</div></div>
+      <div class="stat"><div class="stat-label">Мешканці</div><div class="stat-value">3-4 особи</div></div>
+      <div class="stat"><div class="stat-label">Будинок</div><div class="stat-value">~100 м²</div></div>
+    </div>
+
+    <h2 style="color:var(--accent-dim);margin:24px 0 12px;">📍 Локація</h2>
+    <div class="location-card">
+      <div class="location-info">
+        <div class="location-row"><span class="location-label">Адреса</span><span>Солонки, Пустомитівський р-н, Львівська обл.</span></div>
+        <div class="location-row"><span class="location-label">Координати</span><code class="location-coords">49.761642, 24.028682</code></div>
+        <div class="location-row"><span class="location-label">Кадастр</span><code class="location-coords">4623686600:04:000:2369</code></div>
+        <div class="location-links">
+          <a href="https://www.google.com/maps?q=49.761642,24.028682" target="_blank" rel="noopener">🗺️ Google Maps</a>
+          <a href="https://www.openstreetmap.org/?mlat=49.761642&amp;mlon=24.028682&amp;zoom=18" target="_blank" rel="noopener">🌍 OpenStreetMap</a>
+          <a href="https://kadastrova-karta.com/dilyanka/4623686600:04:000:2369" target="_blank" rel="noopener">📋 Кадастрова карта</a>
+        </div>
+      </div>
+      <iframe
+        class="location-map"
+        src="https://maps.google.com/maps?q=49.761642,24.028682&amp;hl=uk&amp;z=18&amp;t=k&amp;output=embed"
+        loading="lazy"
+        title="Карта ділянки"></iframe>
     </div>
 
     <h2 style="color:var(--accent-dim);margin:24px 0 12px;">Розділи</h2>
     <div class="overview-grid">
       <div class="card" data-goto="schema"><h3>📐 Схема ділянки</h3><p>Поточна версія розташування будинку, гаража, сараю, септика, ялинки.</p></div>
+      <div class="card" data-goto="gallery"><h3>📸 Галерея</h3><p>Фото і відео: до робіт, процес, результати — по категоріях.</p></div>
       <div class="card" data-goto="years"><h3>📅 План по рокам</h3><p>Розбивка етапів по роках — від планування до заселення.</p></div>
       <div class="card" data-goto="works"><h3>🔨 План робіт</h3><p>Деталізований перелік робіт по категоріях: зачистка, комунікації, фундамент.</p></div>
       <div class="card" data-goto="start"><h3>🚀 Дії на старт</h3><p>Що зробити у перші місяці: бульдозер, дерева, розмови з сусідами.</p></div>
       <div class="card" data-goto="todo"><h3>❓ Що дізнатись</h3><p>Відкриті питання — ДБН, комунікації, матеріали, рішення по дизайну.</p></div>
       <div class="card" data-goto="data"><h3>📋 Вихідні дані</h3><p>Базові параметри ділянки, контакти, документи.</p></div>
-      <div class="card" data-goto="budget"><h3>💰 Витрати</h3><p>Бюджет по категоріях і по роках, реальні vs планові.</p></div>
+      <div class="card" data-goto="budget"><h3>💰 Витрати <span style="font-size:0.8em;opacity:0.7;">🔒</span></h3><p>Фінансові деталі проекту (з паролем).</p></div>
     </div>
   </section>
 
@@ -305,17 +551,66 @@
     </div>
   </section>
 
+  <!-- GALLERY -->
+  <section class="tab" id="tab-gallery">
+    <div id="gallery-content"><div class="loading">Завантаження галереї…</div></div>
+  </section>
+
   <!-- MARKDOWN TABS -->
   <section class="tab" id="tab-years"><div class="md-content" data-src="план-по-рокам.md"><div class="loading">Завантаження…</div></div></section>
   <section class="tab" id="tab-works"><div class="md-content" data-src="план-робіт.md"><div class="loading">Завантаження…</div></div></section>
   <section class="tab" id="tab-start"><div class="md-content" data-src="дії-на-старт.md"><div class="loading">Завантаження…</div></div></section>
   <section class="tab" id="tab-todo"><div class="md-content" data-src="що-дізнатись.md"><div class="loading">Завантаження…</div></div></section>
   <section class="tab" id="tab-data"><div class="md-content" data-src="вихідні-дані.md"><div class="loading">Завантаження…</div></div></section>
-  <section class="tab" id="tab-budget"><div class="md-content" data-src="витрати.md"><div class="loading">Завантаження…</div></div></section>
+
+  <!-- BUDGET (password-gated) -->
+  <section class="tab" id="tab-budget">
+    <div id="budget-gate" class="password-gate">
+      <div class="password-gate-icon">🔒</div>
+      <h2>Цей розділ захищено</h2>
+      <p>Введи пароль щоб переглянути витрати</p>
+      <form id="budget-form">
+        <input type="password" id="budget-password" placeholder="Пароль" autocomplete="off" autofocus>
+        <button type="submit">Розблокувати</button>
+        <div class="password-error" id="budget-error"></div>
+      </form>
+    </div>
+    <div id="budget-content" class="md-content" data-src="витрати.md" style="display:none;">
+      <div class="loading">Завантаження…</div>
+    </div>
+  </section>
 </main>
 
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox">
+  <button class="lightbox-close" id="lightbox-close">×</button>
+  <button class="lightbox-nav lightbox-prev" id="lightbox-prev">‹</button>
+  <button class="lightbox-nav lightbox-next" id="lightbox-next">›</button>
+  <div class="lightbox-content" id="lightbox-content"></div>
+  <div class="lightbox-caption" id="lightbox-caption"></div>
+</div>
+
 <script>
-  // Tab switching
+  /* ============================================================
+     ПАРОЛЬ ДЛЯ ВИТРАТ
+     За замовчуванням пароль: solonky2026
+     Щоб змінити — обчисли SHA-256 нового паролю і встав сюди.
+     На Windows PowerShell:
+       $bytes = [System.Text.Encoding]::UTF8.GetBytes("новий-пароль")
+       $hash = [System.Security.Cryptography.SHA256]::Create().ComputeHash($bytes)
+       -join ($hash | ForEach-Object { $_.ToString("x2") })
+     ============================================================ */
+  const BUDGET_PASSWORD_HASH = "03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4"; // "1234"
+
+  // ============= STATE (declared first to avoid TDZ) =============
+  const loaded = new Set();
+  let galleryLoaded = false;
+  let galleryData = null;
+  let galleryFilter = 'all'; // 'all' | 'photo' | 'video'
+  let allMediaItems = [];    // flat list for lightbox (filtered)
+  let lightboxIdx = 0;
+
+  // ============= TABS =============
   const tabs = document.querySelectorAll('.tab');
   const buttons = document.querySelectorAll('nav button');
 
@@ -326,7 +621,9 @@
       history.replaceState(null, '', '#' + name);
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
-    loadMarkdownFor(name);
+    if (name === 'gallery') loadGallery();
+    else if (name === 'budget') initBudgetTab();
+    else loadMarkdownFor(name);
   }
 
   buttons.forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
@@ -334,12 +631,10 @@
     c.addEventListener('click', () => switchTab(c.dataset.goto));
   });
 
-  // Load on hash change / initial
   const initial = location.hash.slice(1) || 'overview';
   if (document.getElementById('tab-' + initial)) switchTab(initial);
 
-  // Lazy markdown load
-  const loaded = new Set();
+  // ============= MARKDOWN LOAD =============
   async function loadMarkdownFor(tabName) {
     const container = document.querySelector('#tab-' + tabName + ' .md-content[data-src]');
     if (!container || loaded.has(tabName)) return;
@@ -351,9 +646,204 @@
       container.innerHTML = marked.parse(md);
       loaded.add(tabName);
     } catch (e) {
-      container.innerHTML = '<div class="error">Не вдалось завантажити <code>' + src + '</code>: ' + e.message + '<br><br>Якщо ти відкрив файл напряму (file://), треба запустити локальний сервер. На GitHub Pages працюватиме автоматично.</div>';
+      container.innerHTML = '<div class="error">Не вдалось завантажити <code>' + src + '</code>: ' + e.message + '</div>';
     }
   }
+
+  // ============= GALLERY =============
+  async function loadGallery() {
+    if (galleryLoaded) return;
+    const container = document.getElementById('gallery-content');
+    try {
+      const res = await fetch('media/gallery.json?t=' + Date.now());
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      galleryData = await res.json();
+      renderGallery();
+      galleryLoaded = true;
+    } catch (e) {
+      container.innerHTML = '<div class="error">Не вдалось завантажити галерею: ' + e.message + '</div>';
+    }
+  }
+
+  function renderGallery() {
+    const container = document.getElementById('gallery-content');
+    const data = galleryData;
+    if (!data || !data.categories || data.categories.length === 0) {
+      container.innerHTML = '<div class="gallery-empty">Галерея порожня. Додай файли у <code>media/&lt;категорія&gt;/</code> і запусти <code>.\\refresh-gallery.ps1</code>.</div>';
+      return;
+    }
+
+    // Count totals for filter pills
+    let totalPhotos = 0, totalVideos = 0;
+    for (const cat of data.categories) {
+      for (const it of cat.items) {
+        if (it.type === 'photo') totalPhotos++;
+        else if (it.type === 'video') totalVideos++;
+      }
+    }
+    const totalAll = totalPhotos + totalVideos;
+
+    allMediaItems = [];
+    let html = '';
+
+    // Filter pills
+    html += '<div class="gallery-filter">';
+    html += '<button data-filter="all"'   + (galleryFilter==='all'   ? ' class="active"' : '') + '>Всі<span class="count">' + totalAll + '</span></button>';
+    html += '<button data-filter="photo"' + (galleryFilter==='photo' ? ' class="active"' : '') + '>📷 Фото<span class="count">' + totalPhotos + '</span></button>';
+    html += '<button data-filter="video"' + (galleryFilter==='video' ? ' class="active"' : '') + '>🎬 Відео<span class="count">' + totalVideos + '</span></button>';
+    html += '</div>';
+
+    // Categories (filtered)
+    let visibleCount = 0;
+    for (const cat of data.categories) {
+      const filteredItems = cat.items.filter(it =>
+        galleryFilter === 'all' || it.type === galleryFilter
+      );
+      if (filteredItems.length === 0 && galleryFilter !== 'all') continue;
+
+      html += '<div class="gallery-category">';
+      html += '<div class="gallery-category-header">';
+      html += '<span class="gallery-category-name">' + escapeHtml(cat.name) + '</span>';
+      html += '<span class="gallery-category-count">' + filteredItems.length + ' файл' + pluralUA(filteredItems.length) + '</span>';
+      html += '</div>';
+
+      if (filteredItems.length === 0) {
+        html += '<div class="gallery-empty">Поки порожньо. Додай файли у <code>' + escapeHtml(cat.slug) + '/</code></div>';
+      } else {
+        html += '<div class="gallery-grid">';
+        for (const item of filteredItems) {
+          const globalIdx = allMediaItems.length;
+          allMediaItems.push({ ...item, category: cat.name });
+          if (item.type === 'photo') {
+            html += '<div class="gallery-item" data-idx="' + globalIdx + '">';
+            html += '<img src="' + escapeHtml(item.file) + '" alt="' + escapeHtml(item.name) + '" loading="lazy">';
+            html += '</div>';
+          } else {
+            html += '<div class="gallery-item" data-idx="' + globalIdx + '">';
+            html += '<video src="' + escapeHtml(item.file) + '" preload="metadata" muted></video>';
+            html += '<div class="gallery-item-badge">▶ ВІДЕО</div>';
+            html += '</div>';
+          }
+          visibleCount++;
+        }
+        html += '</div>';
+      }
+      html += '</div>';
+    }
+
+    if (visibleCount === 0 && galleryFilter !== 'all') {
+      html += '<div class="gallery-empty">Немає файлів типу "' + (galleryFilter === 'photo' ? 'Фото' : 'Відео') + '" у жодній категорії.</div>';
+    }
+
+    container.innerHTML = html;
+
+    // Filter pill clicks
+    container.querySelectorAll('.gallery-filter button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        galleryFilter = btn.dataset.filter;
+        renderGallery();
+      });
+    });
+    // Item clicks → lightbox
+    container.querySelectorAll('.gallery-item').forEach(el => {
+      el.addEventListener('click', () => openLightbox(parseInt(el.dataset.idx)));
+    });
+  }
+
+  function pluralUA(n) {
+    if (n % 10 === 1 && n % 100 !== 11) return '';
+    if ([2,3,4].includes(n % 10) && ![12,13,14].includes(n % 100)) return 'и';
+    return 'ів';
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  // ============= LIGHTBOX =============
+  const lightbox = document.getElementById('lightbox');
+  const lightboxContent = document.getElementById('lightbox-content');
+  const lightboxCaption = document.getElementById('lightbox-caption');
+
+  function openLightbox(idx) {
+    lightboxIdx = idx;
+    renderLightbox();
+    lightbox.classList.add('active');
+  }
+  function closeLightbox() {
+    lightbox.classList.remove('active');
+    lightboxContent.innerHTML = '';  // stop videos
+  }
+  function renderLightbox() {
+    const item = allMediaItems[lightboxIdx];
+    if (!item) return;
+    if (item.type === 'photo') {
+      lightboxContent.innerHTML = '<img src="' + escapeHtml(item.file) + '" alt="' + escapeHtml(item.name) + '">';
+    } else {
+      lightboxContent.innerHTML = '<video src="' + escapeHtml(item.file) + '" controls autoplay></video>';
+    }
+    lightboxCaption.textContent = item.category + ' · ' + item.name;
+  }
+
+  document.getElementById('lightbox-close').addEventListener('click', closeLightbox);
+  document.getElementById('lightbox-prev').addEventListener('click', () => {
+    lightboxIdx = (lightboxIdx - 1 + allMediaItems.length) % allMediaItems.length;
+    renderLightbox();
+  });
+  document.getElementById('lightbox-next').addEventListener('click', () => {
+    lightboxIdx = (lightboxIdx + 1) % allMediaItems.length;
+    renderLightbox();
+  });
+  lightbox.addEventListener('click', e => {
+    if (e.target === lightbox) closeLightbox();
+  });
+  document.addEventListener('keydown', e => {
+    if (!lightbox.classList.contains('active')) return;
+    if (e.key === 'Escape') closeLightbox();
+    if (e.key === 'ArrowLeft') document.getElementById('lightbox-prev').click();
+    if (e.key === 'ArrowRight') document.getElementById('lightbox-next').click();
+  });
+
+  // ============= BUDGET PASSWORD =============
+  async function sha256hex(str) {
+    const buf = new TextEncoder().encode(str);
+    const hash = await crypto.subtle.digest('SHA-256', buf);
+    return Array.from(new Uint8Array(hash))
+      .map(b => b.toString(16).padStart(2, '0'))
+      .join('');
+  }
+
+  async function initBudgetTab() {
+    const unlocked = sessionStorage.getItem('budget_unlocked') === '1';
+    const gate = document.getElementById('budget-gate');
+    const content = document.getElementById('budget-content');
+    if (unlocked) {
+      gate.style.display = 'none';
+      content.style.display = 'block';
+      await loadMarkdownFor('budget');
+    } else {
+      gate.style.display = 'block';
+      content.style.display = 'none';
+      setTimeout(() => document.getElementById('budget-password').focus(), 50);
+    }
+  }
+
+  document.getElementById('budget-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const input = document.getElementById('budget-password');
+    const errorEl = document.getElementById('budget-error');
+    const hash = await sha256hex(input.value);
+    if (hash === BUDGET_PASSWORD_HASH) {
+      sessionStorage.setItem('budget_unlocked', '1');
+      errorEl.textContent = '';
+      input.value = '';
+      initBudgetTab();
+    } else {
+      errorEl.textContent = 'Невірний пароль';
+      input.value = '';
+      input.focus();
+    }
+  });
 </script>
 
 </body>
