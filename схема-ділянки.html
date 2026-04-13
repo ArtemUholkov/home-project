@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Схема ділянки v7 — Солонківська с/р</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #1a1a2e;
+    color: #e0e0e0;
+    padding: 20px;
+    min-height: 100vh;
+  }
+  h1 { text-align: center; color: #00d4aa; margin-bottom: 5px; font-size: 1.6em; }
+  .subtitle { text-align: center; color: #888; margin-bottom: 20px; font-size: 0.9em; }
+  .version-note {
+    text-align: center;
+    color: #f1c40f;
+    margin-bottom: 20px;
+    font-size: 0.85em;
+    background: rgba(241, 196, 15, 0.1);
+    padding: 8px;
+    border-radius: 4px;
+    border-left: 3px solid #f1c40f;
+    max-width: 900px;
+    margin: 0 auto 20px;
+  }
+  .container { max-width: 900px; margin: 0 auto; }
+  .plan-wrapper { position: relative; width: 100%; max-width: 650px; margin: 0 auto 30px; }
+  .plan-canvas {
+    position: relative;
+    width: 100%;
+    padding-bottom: 100%;
+    background: #2d5016;
+    border: 3px solid #555;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .plan-inner { position: absolute; top: 0; left: 0; right: 0; bottom: 0; }
+  /* Dirt road */
+  .road {
+    position: absolute;
+    left: 0; top: 0;
+    width: 14%; height: 100%;
+    background:
+      radial-gradient(circle at 20% 10%, #6b5842 0 2px, transparent 3px),
+      radial-gradient(circle at 70% 25%, #7a6850 0 1.5px, transparent 2.5px),
+      radial-gradient(circle at 30% 45%, #5d4a38 0 2px, transparent 3px),
+      radial-gradient(circle at 80% 60%, #6b5842 0 1.5px, transparent 2.5px),
+      radial-gradient(circle at 15% 80%, #8a7860 0 2px, transparent 3px),
+      radial-gradient(circle at 60% 90%, #5d4a38 0 1.5px, transparent 2.5px),
+      linear-gradient(to right, #8b7355 0%, #7a6548 30%, #8b7355 60%, #9a8060 100%);
+    z-index: 1;
+  }
+  .road::before {
+    content: '';
+    position: absolute;
+    top: 0; bottom: 0; left: 25%;
+    width: 8%;
+    background: linear-gradient(to bottom, rgba(60,45,30,0.35) 0%, rgba(60,45,30,0.25) 50%, rgba(60,45,30,0.35) 100%);
+    border-radius: 2px;
+  }
+  .road::after {
+    content: '';
+    position: absolute;
+    top: 0; bottom: 0; right: 25%;
+    width: 8%;
+    background: linear-gradient(to bottom, rgba(60,45,30,0.35) 0%, rgba(60,45,30,0.25) 50%, rgba(60,45,30,0.35) 100%);
+    border-radius: 2px;
+  }
+  .road-label {
+    position: absolute;
+    left: 1%; top: 50%;
+    transform: rotate(-90deg) translateX(50%);
+    color: #2b1d10;
+    font-size: 11px;
+    font-weight: bold;
+    z-index: 5;
+    white-space: nowrap;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    text-shadow: 0 0 3px rgba(255, 235, 200, 0.6);
+  }
+  /* Plot boundary */
+  .plot {
+    position: absolute;
+    left: 15%; top: 3%;
+    width: 82%; height: 94%;
+    border: 2px dashed #ffa500;
+    z-index: 2;
+  }
+  /* Courtyard (заїзд) - NW corner, deep */
+  .courtyard {
+    position: absolute;
+    left: 17%; top: 5%;
+    width: 20%; height: 30%;
+    background: rgba(180, 180, 180, 0.35);
+    border: 1px dashed #aaa;
+    border-radius: 4px;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .courtyard-label {
+    color: #ddd;
+    font-size: 10px;
+    text-align: center;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+  /* Garage - along north, between courtyard and house, SMALL */
+  .garage {
+    position: absolute;
+    left: 37%; top: 5%;
+    width: 15%; height: 23%;
+    background: rgba(127, 140, 141, 0.65);
+    border: 2px solid #95a5a6;
+    border-left: 2px dashed #f1c40f;
+    border-right: 2px dashed #f1c40f;
+    border-radius: 4px;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+  }
+  .garage-label {
+    color: #fff;
+    font-weight: bold;
+    font-size: 11px;
+    text-align: center;
+  }
+  .garage-size {
+    color: #ecf0f1;
+    font-size: 9px;
+    margin-top: 2px;
+  }
+  .garage-door {
+    position: absolute;
+    left: -3px;
+    top: 20%; bottom: 20%;
+    width: 4px;
+    background: #f39c12;
+    border-radius: 2px;
+  }
+  .garage-door-label {
+    position: absolute;
+    left: -55px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 8px;
+    color: #f39c12;
+    white-space: nowrap;
+  }
+  /* Interior door garage→house (east wall of garage) */
+  .interior-door {
+    position: absolute;
+    right: -4px;
+    top: 30%; bottom: 30%;
+    width: 6px;
+    background: #f1c40f;
+    border-radius: 2px;
+    z-index: 6;
+  }
+  .interior-door-label {
+    position: absolute;
+    right: -8px;
+    bottom: -18px;
+    font-size: 7px;
+    color: #f1c40f;
+    white-space: nowrap;
+  }
+  /* House - against north fence, biggest */
+  .house {
+    position: absolute;
+    left: 52%; top: 5%;
+    width: 30%; height: 33%;
+    background: rgba(41, 128, 185, 0.7);
+    border: 2px solid #3498db;
+    border-radius: 4px;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+  }
+  .house-label {
+    color: #fff;
+    font-weight: bold;
+    font-size: 13px;
+    text-align: center;
+  }
+  .house-size {
+    color: #aed6f1;
+    font-size: 10px;
+    margin-top: 2px;
+  }
+  .south-windows {
+    position: absolute;
+    bottom: -5px;
+    left: 8%; right: 8%;
+    height: 4px;
+    background: #f1c40f;
+    border-radius: 2px;
+    z-index: 5;
+  }
+  .south-label {
+    position: absolute;
+    bottom: -20px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 8px;
+    color: #f1c40f;
+    white-space: nowrap;
+  }
+  /* Shed (сарай) - separate, with gap from house, NE */
+  .shed {
+    position: absolute;
+    left: 88%; top: 5%;
+    width: 7.5%; height: 16%;
+    background: rgba(230, 126, 34, 0.55);
+    border: 2px solid #e67e22;
+    border-radius: 4px;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    padding: 4px;
+  }
+  .shed-label {
+    color: #fff;
+    font-weight: bold;
+    font-size: 11px;
+    text-align: center;
+    line-height: 1.2;
+  }
+  .shed-size {
+    color: #fce8d4;
+    font-size: 9px;
+    margin-top: 2px;
+  }
+  /* Terrace south of house */
+  .terrace {
+    position: absolute;
+    left: 52%; top: 38%;
+    width: 30%; height: 8%;
+    background: rgba(243, 156, 18, 0.3);
+    border: 1px solid rgba(243, 156, 18, 0.5);
+    border-radius: 0 0 4px 4px;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .terrace-label {
+    color: #f39c12;
+    font-size: 9px;
+  }
+  /* South yard - everything south */
+  .yard {
+    position: absolute;
+    left: 17%; top: 50%;
+    width: 78%; height: 45%;
+    background: rgba(39, 174, 96, 0.15);
+    border: 1px dashed rgba(46, 204, 113, 0.4);
+    border-radius: 4px;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .yard-label {
+    color: #2ecc71;
+    font-size: 12px;
+    text-align: center;
+    line-height: 1.5;
+    opacity: 0.8;
+    font-weight: bold;
+  }
+  /* Septic SE corner */
+  .septic {
+    position: absolute;
+    right: 7%; bottom: 6%;
+    width: 12%; height: 11%;
+    background: rgba(142, 68, 173, 0.5);
+    border: 1px solid #9b59b6;
+    border-radius: 50%;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .septic-label {
+    color: #d7bde2;
+    font-size: 9px;
+    text-align: center;
+  }
+  /* Spruce directly above septic */
+  .tree {
+    position: absolute;
+    width: 34px; height: 34px;
+    background: radial-gradient(circle, #27ae60 30%, #1e8449 70%, transparent 71%);
+    border-radius: 50%;
+    z-index: 5;
+  }
+  .tree-spruce { right: 9%; bottom: 19%; }
+  .tree-label {
+    position: absolute;
+    top: -16px; left: -10px;
+    font-size: 9px;
+    color: #2ecc71;
+    white-space: nowrap;
+    font-weight: bold;
+  }
+  /* Gate - west side aligned with courtyard */
+  .gate {
+    position: absolute;
+    left: 13%; top: 16%;
+    width: 4%; height: 10%;
+    background: #e74c3c;
+    border-radius: 2px;
+    z-index: 5;
+  }
+  .gate-label {
+    position: absolute;
+    top: 50%; left: -40px;
+    transform: translateY(-50%);
+    font-size: 9px;
+    color: #e74c3c;
+    white-space: nowrap;
+    font-weight: bold;
+  }
+  /* Compass */
+  .compass {
+    position: absolute;
+    top: 8px; right: 8px;
+    width: 50px; height: 50px;
+    z-index: 10;
+  }
+  .compass svg { width: 100%; height: 100%; }
+  /* Pole */
+  .pole {
+    position: absolute;
+    left: 13%; top: 40%;
+    width: 8px; height: 8px;
+    background: #f39c12;
+    border-radius: 50%;
+    z-index: 5;
+    border: 1px solid #fff;
+  }
+  .pole-label {
+    position: absolute;
+    left: -30px; top: -4px;
+    font-size: 7px;
+    color: #f39c12;
+    white-space: nowrap;
+  }
+  /* Dimensions */
+  .dim-top {
+    position: absolute;
+    top: 0.5%; left: 15%;
+    width: 82%;
+    text-align: center;
+    font-size: 10px;
+    color: #ffa500;
+    z-index: 10;
+  }
+  .dim-right {
+    position: absolute;
+    right: -2%; top: 50%;
+    transform: rotate(90deg);
+    font-size: 10px;
+    color: #ffa500;
+    z-index: 10;
+    white-space: nowrap;
+  }
+  /* Panels */
+  .legend, .reasoning, .distances, .changes, .open-q {
+    background: #16213e;
+    border-radius: 8px;
+    padding: 15px 20px;
+    margin-bottom: 20px;
+  }
+  .changes { border-left: 3px solid #00d4aa; }
+  .open-q { background: #2c1f3e; border-left: 3px solid #e74c3c; }
+  .legend h3, .reasoning h3, .distances h3, .changes h3 {
+    color: #00d4aa;
+    margin-bottom: 10px;
+    font-size: 1em;
+  }
+  .open-q h3 { color: #e74c3c; margin-bottom: 10px; font-size: 1em; }
+  .legend-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 20px;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85em;
+  }
+  .legend-color {
+    width: 16px; height: 16px;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+  .reasoning p {
+    font-size: 0.85em;
+    line-height: 1.6;
+    color: #bbb;
+    margin-bottom: 8px;
+  }
+  .reasoning strong { color: #e0e0e0; }
+  .changes ul, .open-q ol {
+    padding-left: 22px;
+    font-size: 0.9em;
+    line-height: 1.7;
+    color: #ddd;
+  }
+  .changes li strong { color: #f1c40f; }
+  .distances table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85em;
+  }
+  .distances th {
+    text-align: left;
+    padding: 5px 8px;
+    border-bottom: 1px solid #333;
+    color: #00d4aa;
+  }
+  .distances td {
+    padding: 5px 8px;
+    border-bottom: 1px solid #222;
+    color: #bbb;
+  }
+  .distances .norm { color: #2ecc71; font-size: 0.8em; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Схема розташування на ділянці — v7</h1>
+  <p class="subtitle">Кадастровий номер: 4623686600:04:000:2369 | ~33 × 30 м | 10 соток</p>
+  <div class="version-note">
+    ⚙️ Чернетка v7 — за твоїм ескізом: заїзд + гараж + будинок + (проміжок) + сарай вздовж північної межі
+  </div>
+
+  <div class="plan-wrapper">
+    <div class="plan-canvas">
+      <div class="plan-inner">
+        <div class="road"></div>
+        <div class="road-label">ДОРОГА (ґрунтовка)</div>
+
+        <div class="plot"></div>
+        <div class="dim-top">← ~33 м →</div>
+        <div class="dim-right">← ~30 м →</div>
+
+        <div class="compass">
+          <svg viewBox="0 0 50 50">
+            <circle cx="25" cy="25" r="22" fill="none" stroke="#555" stroke-width="1"/>
+            <polygon points="25,5 28,20 25,17 22,20" fill="#e74c3c"/>
+            <polygon points="25,45 22,30 25,33 28,30" fill="#888"/>
+            <text x="25" y="4" text-anchor="middle" fill="#e74c3c" font-size="7" font-weight="bold">Пн</text>
+            <text x="25" y="49" text-anchor="middle" fill="#888" font-size="7">Пд</text>
+            <text x="3" y="27" text-anchor="middle" fill="#888" font-size="7">З</text>
+            <text x="47" y="27" text-anchor="middle" fill="#888" font-size="7">С</text>
+          </svg>
+        </div>
+
+        <div class="pole">
+          <span class="pole-label">⚡ стовп</span>
+        </div>
+
+        <div class="gate">
+          <span class="gate-label">Ворота</span>
+        </div>
+
+        <!-- Courtyard -->
+        <div class="courtyard">
+          <span class="courtyard-label">🚙<br>ЗАЇЗД<br>(паркінг 2-го авто)</span>
+        </div>
+
+        <!-- Garage -->
+        <div class="garage">
+          <div class="garage-label">🚗 ГАРАЖ</div>
+          <div class="garage-size">~5 × 7 м<br>(авто + ровер/мото)</div>
+          <div class="garage-door">
+            <span class="garage-door-label">ворота →</span>
+          </div>
+          <div class="interior-door">
+            <span class="interior-door-label">двері ↓</span>
+          </div>
+        </div>
+
+        <!-- House -->
+        <div class="house">
+          <div class="house-label">БУДИНОК</div>
+          <div class="house-size">~10 × 10 м = 100 м²</div>
+          <div class="south-windows"></div>
+          <span class="south-label">↓ головні вікна на Пд ↓</span>
+        </div>
+
+        <!-- Shed (сарай) -->
+        <div class="shed">
+          <span class="shed-label">🏚️<br>САРАЙ</span>
+          <span class="shed-size">~3 × 5 м<br>(дрова + запас)</span>
+        </div>
+
+        <!-- Terrace -->
+        <div class="terrace">
+          <span class="terrace-label">Тераса / веранда</span>
+        </div>
+
+        <!-- South yard -->
+        <div class="yard">
+          <span class="yard-label">🌳 ПІВДЕННИЙ ДВІР<br>газон · город · зона відпочинку</span>
+        </div>
+
+        <!-- Spruce -->
+        <div class="tree tree-spruce">
+          <span class="tree-label">🌲 Ялинка</span>
+        </div>
+
+        <!-- Septic -->
+        <div class="septic">
+          <span class="septic-label">Септик</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="changes">
+    <h3>🔄 Що у v7 (за твоїм ескізом)</h3>
+    <ul>
+      <li><strong>4 об'єкти вздовж північної межі</strong> у порядку: заїзд → гараж → будинок → проміжок → сарай.</li>
+      <li><strong>Заїзд ~6×9 м</strong> — глибокий, у NW-куті. Ворота ділянки з заходу. Паркінг 2-го авто тут же.</li>
+      <li><strong>Гараж ~5×7 м (35 м²)</strong> — авто + місце під ровер, мотоцикл або інструмент. Ворота на захід (з заїзду). Двері у будинок на схід.</li>
+      <li><strong>Будинок 10×10 м</strong> — притиснутий до північної межі, виходить на південь головним фасадом.</li>
+      <li><strong>Сарай ~3×5 м (15 м²)</strong> — дрова + запас місця під садовий інструмент/газонокосарку, у NE-куті.</li>
+      <li><strong>Уся південна частина ділянки вільна</strong> — великий двір ~25 × 15 м.</li>
+    </ul>
+  </div>
+
+  <div class="legend">
+    <h3>Легенда</h3>
+    <div class="legend-grid">
+      <div class="legend-item"><div class="legend-color" style="background:rgba(180,180,180,0.35);border:1px dashed #aaa"></div> 🚙 Заїзд + паркінг</div>
+      <div class="legend-item"><div class="legend-color" style="background:rgba(127,140,141,0.65);border:1px solid #95a5a6"></div> 🚗 Гараж</div>
+      <div class="legend-item"><div class="legend-color" style="background:rgba(41,128,185,0.7);border:1px solid #3498db"></div> Будинок ~100 м²</div>
+      <div class="legend-item"><div class="legend-color" style="background:rgba(230,126,34,0.55);border:1px solid #e67e22"></div> 🏚️ Сарай</div>
+      <div class="legend-item"><div class="legend-color" style="background:rgba(243,156,18,0.3);border:1px solid #f39c12"></div> Тераса</div>
+      <div class="legend-item"><div class="legend-color" style="background:rgba(39,174,96,0.18);border:1px solid #2ecc71"></div> Південний двір</div>
+      <div class="legend-item"><div class="legend-color" style="background:rgba(142,68,173,0.5);border:1px solid #9b59b6;border-radius:50%"></div> Септик</div>
+      <div class="legend-item"><div class="legend-color" style="background:radial-gradient(circle,#27ae60,#1e8449);border-radius:50%"></div> 🌲 Ялинка</div>
+      <div class="legend-item"><div class="legend-color" style="background:#e74c3c;border-radius:2px"></div> Ворота ділянки</div>
+      <div class="legend-item"><div class="legend-color" style="background:#f1c40f;border-radius:2px"></div> Двері гараж↔будинок</div>
+    </div>
+  </div>
+
+  <div class="reasoning">
+    <h3>Чому саме так?</h3>
+    <p><strong>Усі будівлі вздовж північної межі</strong> — максимум південного сонця для двору. Будинки не затіняють власну зону відпочинку.</p>
+    <p><strong>Заїзд у NW, поруч з воротами</strong> — короткий шлях з дороги, не треба робити довгу бруківку через пів ділянки. 2-ге авто паркується тут же.</p>
+    <p><strong>Гараж вбудований у ряд між заїздом і будинком</strong> — спільні стіни з обох боків економлять будматеріали і тепло. З гаража прямі двері у будинок (на схід), зручно взимку.</p>
+    <p><strong>Будинок по центру північної межі</strong> — головні південні вікна на весь двір, не затіняються. Довжина 10 м дає 3-4 південні вікна.</p>
+    <p><strong>Сарай окремо у NE-куті</strong> — не примикає до будинку (щоб можна було обслуговувати обидва окремо, і пожежний відступ). Далеко від жилої зони, близько до городу на півдні.</p>
+    <p><strong>Тераса прямо під південною стіною будинку</strong> — вихід у двір.</p>
+  </div>
+
+  <div class="distances">
+    <h3>Нормативні відстані (ДБН)</h3>
+    <table>
+      <tr><th>Від — До</th><th>Мін. відстань</th><th>На схемі</th></tr>
+      <tr><td>Будинок — північна межа</td><td>3 м (від вікон)</td><td>~1-1.5 м <span style="color:#e74c3c;font-size:0.8em">⚠ треба перевірити</span></td></tr>
+      <tr><td>Будинок — дорога</td><td>5 м</td><td>~12 м <span class="norm">✓</span></td></tr>
+      <tr><td>Сарай — межа (східна)</td><td>1 м</td><td>~1 м <span class="norm">✓</span></td></tr>
+      <tr><td>Сарай — межа (північна)</td><td>1 м</td><td>~1 м <span class="norm">✓</span></td></tr>
+      <tr><td>Сарай — будинок</td><td>6 м (дерево↔камінь)</td><td>~2.5 м <span style="color:#e74c3c;font-size:0.8em">⚠ залежить від матеріалу</span></td></tr>
+      <tr><td>Септик — будинок</td><td>5 м</td><td>~18 м <span class="norm">✓</span></td></tr>
+      <tr><td>Септик — межа</td><td>2 м</td><td>~3 м <span class="norm">✓</span></td></tr>
+    </table>
+  </div>
+
+  <div class="open-q">
+    <h3>⚠️ Питання для обговорення</h3>
+    <ol>
+      <li><strong>Відступ від північної межі 1-1.5 м замало?</strong> За ДБН від вікон житлового приміщення до межі сусідської ділянки — мін. 3 м. Якщо з півночі у тебе теж сусід (не дорога!) — треба буде або посунути будинок на 1.5 м південніше, або робити вікна тільки на півдні/сході/заході.</li>
+      <li><strong>Сарай 3×5 м (15 м²)</strong> — ~половина під дрова (7-8 кубів, з запасом на 1.5-2 зими), решта під газонокосарку, садовий інструмент, драбину, тачку.</li>
+      <li><strong>Гараж 5×7 м (35 м²)</strong> — ок для 1 авто + ровер/мото + стелаж з інструментом. Якщо 2-ге авто — треба розширювати на ~3 м або лишати в заїзді.</li>
+      <li><strong>Сарай — з якого матеріалу?</strong> Дерев'яний дешевше ($1-2k), але пожежна норма 6 м до будинку. Газоблок/цегла дорожче (-$3-5k), але можна ставити в 1 м від будинку.</li>
+      <li><strong>Сарай з доступом тільки зовні чи з будинку?</strong> Зараз він окремо — треба виходити надвір. Можна пізніше з'єднати критою галереєю.</li>
+      <li><strong>Колодязь/свердловина</strong> — ймовірно на північному боці двору, у 15+ м від септика. Ще обговоримо.</li>
+    </ol>
+  </div>
+</div>
+</body>
+</html>

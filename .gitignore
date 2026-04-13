@@ -1,0 +1,21 @@
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*~
+
+# Node (якщо колись додамо інструменти)
+node_modules/
+
+# OneDrive
+*.tmp
+~$*
+
+# Локальні чернетки
+_local/
+drafts/
